@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atomic Habits Pro Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+    h1 { margin-bottom: 10px; }
+    .calendar { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 450px; width: 100%; }
+    .grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; margin-top: 15px; }
+    .day { padding: 12px; background: #e5e7eb; border-radius: 10px; text-align: center; font-weight: bold; cursor: pointer; transition: 0.3s; }
+    .day:hover { transform: scale(1.05); }
+    .green { background: #22c55e !important; color: white; }
+    .yellow { background: #eab308 !important; color: white; }
+    .red { background: #ef4444 !important; color: white; }
+    .buttons { margin-top: 20px; display: flex; gap: 10px; justify-content: center; }
+    button { padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+    .g { background: #22c55e; color: white; }
+    .y { background: #eab308; color: white; }
+    .r { background: #ef4444; color: white; }
+    button:hover { transform: scale(1.07); }
+    textarea { width: 100%; margin-top: 20px; padding: 10px; border-radius: 12px; border: 1px solid #d1d5db; resize: none; height: 90px; }
+    .reset { margin-top: 15px; background: #6b7280; color: white; }
+  </style>
+</head>
+<body>
+  <h1>ATOHAB-Daily Tracker</h1>
+
+  <div class="calendar">
+    <h3 id="monthName"></h3>
+    <div class="grid" id="daysGrid"></div>
+
+    <div class="buttons">
+      <button class="g" onclick="setDay('green')">🟢 Green</button>
+      <button class="y" onclick="setDay('yellow')">🟡 Yellow</button>
+      <button class="r" onclick="setDay('red')">🔴 Red</button>
+    </div>
+
+    <textarea id="notes" placeholder="Write today’s notes..." onkeyup="saveNotes()"></textarea>
+
+    <button class="reset" onclick="resetMonth()">Reset Month</button>
+  </div>
+
+  <script>
+    const grid = document.getElementById('daysGrid');
+    const notesBox = document.getElementById('notes');
+    const monthName = document.getElementById('monthName');
+
+    let today = new Date();
+    let year = today.getFullYear();
+    let month = today.getMonth();
+    let day = today.getDate();
+
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    monthName.textContent = monthNames[month] + " " + year;
+
+    function loadCalendar() {
+      grid.innerHTML = '';
+      let totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let d = 1; d <= totalDays; d++) {
+        let div = document.createElement('div');
+        div.className = 'day';
+        div.textContent = d;
+
+        let saved = localStorage.getItem(`day-${year}-${month}-${d}`);
+        if (saved) div.classList.add(saved);
+
+        grid.appendChild(div);
+      }
+
+      let savedNotes = localStorage.getItem(`notes-${year}-${month}-${day}`);
+      if (savedNotes) notesBox.value = savedNotes;
+    }
+
+    function setDay(color) {
+      let key = `day-${year}-${month}-${day}`;
+      localStorage.setItem(key, color);
+      loadCalendar();
+    }
+
+    function saveNotes() {
+      let key = `notes-${year}-${month}-${day}`;
+      localStorage.setItem(key, notesBox.value);
+    }
+
+    function resetMonth() {
+      if (!confirm("Reset this entire month?")) return;
+
+      let totalDays = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= totalDays; d++) {
+        localStorage.removeItem(`day-${year}-${month}-${d}`);
+        localStorage.removeItem(`notes-${year}-${month}-${d}`);
+      }
+
+      notesBox.value = '';
+      loadCalendar();
+    }
+
+    loadCalendar();
+  </script>
+</body>
+</html>
